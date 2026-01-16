@@ -43,7 +43,7 @@ const IsolationManager = require('./isolation-manager');
 const { generateName } = require('./name-generator');
 const configValidator = require('./config-validator');
 const TemplateResolver = require('./template-resolver');
-const { loadSettings } = require('../lib/settings');
+const { loadSettings, MODEL_HIERARCHY } = require('../lib/settings');
 const { normalizeProviderName } = require('../lib/provider-names');
 const crypto = require('crypto');
 
@@ -2378,10 +2378,16 @@ Continue from where you left off. Review your previous output to understand what
       this._log(`    [--pr mode] Injected ${platform}-git-pusher agent`);
     } else {
       // Default completion-detector
+      // Respect minModel setting - use minModel if it's higher than haiku
+      const settings = loadSettings();
+      const minModel = settings.minModel;
+      const model =
+        minModel && MODEL_HIERARCHY[minModel] > MODEL_HIERARCHY['haiku'] ? minModel : 'haiku';
+
       const completionDetector = {
         id: 'completion-detector',
         role: 'orchestrator',
-        model: 'haiku',
+        model,
         timeout: 0,
         triggers: [
           {
